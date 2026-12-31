@@ -80,6 +80,7 @@ const Home = () => {
     settings,
     isLoaded: settingsLoaded,
     loading: settingsLoading,
+    isSaleEventActive,
     isCountdownActive,
     isCampaignBannersActive,
     isSlideBarActive,
@@ -169,6 +170,7 @@ const Home = () => {
     return INITIAL_HOME_PRODUCTS;
   });
   const [productsLoading, setProductsLoading] = useState(false);
+  const [activeOffers, setActiveOffers] = useState([]);
   const [copiedCode, setCopiedCode] = useState(false);
   const [selectedCardSizes, setSelectedCardSizes] = useState({});
   const [activeProductTab, setActiveProductTab] = useState("all");
@@ -306,7 +308,19 @@ const Home = () => {
       }
     };
 
+    const fetchActiveOffers = async () => {
+      try {
+        const res = await API.get("/coupons/active-offers");
+        if (!cancelled && res.data?.success && Array.isArray(res.data.data)) {
+          setActiveOffers(res.data.data);
+        }
+      } catch (err) {
+        console.warn("Error fetching active offers:", err);
+      }
+    };
+
     fetchProducts();
+    fetchActiveOffers();
     return () => {
       cancelled = true;
     };
@@ -402,11 +416,65 @@ const Home = () => {
     );
   };
 
-  const activePromoCode =
-    settings.salePromoCode || settings.festiveAdCode || "PARIWESHGOLD";
+  const activeVoucher = React.useMemo(() => {
+    const validOffers = (activeOffers || []).filter(
+      (off) => off && off.status === "Active" && off.code,
+    );
+    const settingsCode = (settings.salePromoCode || "").trim().toUpperCase();
 
-  const promoCodeDiscountText =
-    settings.saleDiscountText || "Flat 15% OFF On Handcrafted Ensembles Above ₹1,499";
+    if (validOffers.length > 0) {
+      const matchedCoupon = settingsCode
+        ? validOffers.find((c) => c.code.toUpperCase() === settingsCode)
+        : null;
+      const coupon = matchedCoupon || validOffers[0];
+
+      const formattedDiscount =
+        coupon.discountType === "Flat"
+          ? `Flat ₹${coupon.value} OFF`
+          : `${coupon.value}% OFF`;
+      const minOrderPart =
+        Number(coupon.minAmount) > 0
+          ? ` on orders above ₹${Number(coupon.minAmount).toLocaleString("en-IN")}`
+          : "";
+      const maxCapPart =
+        coupon.discountType === "Percentage" && Number(coupon.maxDiscount) > 0
+          ? ` (Up to ₹${Number(coupon.maxDiscount).toLocaleString("en-IN")})`
+          : "";
+
+      const text =
+        (matchedCoupon && settings.saleDiscountText) ||
+        coupon.description ||
+        `${formattedDiscount}${minOrderPart}${maxCapPart}`;
+
+      return {
+        code: coupon.code.toUpperCase(),
+        title: coupon.name || "Special Offer",
+        badge: coupon.expiryDate ? "Limited Offer" : "Active Offer",
+        text,
+      };
+    }
+
+    if (isSaleEventActive && settingsCode) {
+      return {
+        code: settingsCode,
+        title: settings.saleNavTitle || "Festive Sale Offer",
+        badge: "Limited Offer",
+        text:
+          settings.saleDiscountText ||
+          "Apply this code at checkout for exclusive savings",
+      };
+    }
+
+    return null;
+  }, [
+    activeOffers,
+    isSaleEventActive,
+    settings.salePromoCode,
+    settings.saleDiscountText,
+    settings.saleNavTitle,
+  ]);
+
+  const activePromoCode = activeVoucher?.code || "";
 
   const handleCopyCoupon = (code) => {
     if (!code) return;
@@ -664,50 +732,52 @@ const Home = () => {
           </div>
         </section>
 
-      {/* 1-TAP LUXURY FESTIVE COUPON STRIP */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-2">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#FAF7F2] via-[#FFFDF9] to-[#FAF7F2] border border-[#c5a880]/40 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-3.5 text-center sm:text-left">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-[#c5a880]/50 flex items-center justify-center text-[#8a1c14] shrink-0 shadow-2xs">
-              <RiGiftLine size={22} />
-            </div>
-            <div>
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8a1c14]">
-                  Exclusive Festive Voucher
-                </span>
-                <span className="text-[8.5px] bg-red-100 text-red-700 px-2 py-0.2 rounded font-bold uppercase tracking-wider">
-                  Limited Offer
-                </span>
+      {/* 1-TAP DYNAMIC COUPON VOUCHER STRIP (Only shown when an active offer/sale coupon exists) */}
+      {activeVoucher && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-2">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#FAF7F2] via-[#FFFDF9] to-[#FAF7F2] border border-[#c5a880]/40 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center space-x-3.5 text-center sm:text-left">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-[#c5a880]/50 flex items-center justify-center text-[#8a1c14] shrink-0 shadow-2xs">
+                <RiGiftLine size={22} />
               </div>
-              <p className="text-xs sm:text-sm font-serif font-medium text-slate-900 mt-0.5">
-                {promoCodeDiscountText}
-              </p>
+              <div>
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8a1c14]">
+                    {activeVoucher.title}
+                  </span>
+                  <span className="text-[8.5px] bg-red-100 text-red-700 px-2 py-0.2 rounded font-bold uppercase tracking-wider">
+                    {activeVoucher.badge}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm font-serif font-medium text-slate-900 mt-0.5">
+                  {activeVoucher.text}
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* Click to Copy Voucher Badge */}
-          <button
-            type="button"
-            onClick={() => handleCopyCoupon(activePromoCode)}
-            className="flex items-center space-x-2.5 bg-white hover:bg-amber-50/60 border border-dashed border-[#8a1c14]/50 hover:border-[#8a1c14] px-4 py-2.5 rounded-xl shadow-2xs transition-all duration-200 cursor-pointer group active:scale-95 shrink-0"
-            title="Click to copy coupon code"
-          >
-            <span className="text-xs font-mono font-bold tracking-wider text-[#8a1c14]">
-              {activePromoCode}
-            </span>
-            <span className="text-slate-300">|</span>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700">
-              {couponCopied ? "✓ Copied!" : "Tap to Copy"}
-            </span>
-            {couponCopied ? (
-              <RiCheckLine className="text-emerald-600 text-sm" />
-            ) : (
-              <RiFileCopyLine className="text-slate-400 group-hover:text-slate-700 text-sm" />
-            )}
-          </button>
-        </div>
-      </section>
+            {/* Click to Copy Voucher Badge */}
+            <button
+              type="button"
+              onClick={() => handleCopyCoupon(activeVoucher.code)}
+              className="flex items-center space-x-2.5 bg-white hover:bg-amber-50/60 border border-dashed border-[#8a1c14]/50 hover:border-[#8a1c14] px-4 py-2.5 rounded-xl shadow-2xs transition-all duration-200 cursor-pointer group active:scale-95 shrink-0"
+              title="Click to copy coupon code"
+            >
+              <span className="text-xs font-mono font-bold tracking-wider text-[#8a1c14]">
+                {activeVoucher.code}
+              </span>
+              <span className="text-slate-300">|</span>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700">
+                {couponCopied ? "✓ Copied!" : "Tap to Copy"}
+              </span>
+              {couponCopied ? (
+                <RiCheckLine className="text-emerald-600 text-sm" />
+              ) : (
+                <RiFileCopyLine className="text-slate-400 group-hover:text-slate-700 text-sm" />
+              )}
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* CAMPAIGN BANNER CARDS GRID (Mobile-First visual cards block) */}
       {settingsLoaded && isCampaignBannersActive && dynCampaignBanners.length > 0 && (
