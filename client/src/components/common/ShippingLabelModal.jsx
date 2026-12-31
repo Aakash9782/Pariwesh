@@ -92,8 +92,8 @@ export const buildPrintableLabelHtml = (order, brandSettings = {}) => {
     name: brandSettings.brandName || "PARIWESH",
     address:
       brandSettings.registeredAddress ||
-      "Plot No. 12, Sanganer Industrial Area, Jaipur, Rajasthan - 302029",
-    phone: brandSettings.supportPhone || "+91 97826 81155",
+      "Ajmer Road, Jaipur, Rajasthan - 302021",
+    phone: brandSettings.supportPhone || "+91 82099 03441",
     gstin: brandSettings.gstinNumber || "08AAPPP1234A1Z9",
   };
 
@@ -654,8 +654,8 @@ const ShippingLabelModal = ({
     name: brandSettings.brandName || "PARIWESH",
     address:
       brandSettings.registeredAddress ||
-      "Plot No. 12, Sanganer Industrial Area, Jaipur, Rajasthan - 302029",
-    phone: brandSettings.supportPhone || "+91 97826 81155",
+      "Ajmer Road, Jaipur, Rajasthan - 302021",
+    phone: brandSettings.supportPhone || "+91 82099 03441",
     gstin: brandSettings.gstinNumber || "08AAPPP1234A1Z9",
     logoUrl: rawLogo,
   };

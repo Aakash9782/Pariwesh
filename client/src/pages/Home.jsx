@@ -85,6 +85,8 @@ const Home = () => {
     isCampaignBannersActive,
     isSlideBarActive,
     slideshowImages,
+    deliveryCharge,
+    freeThreshold,
   } = useSettings();
 
   const adConfig = React.useMemo(() => {
@@ -362,19 +364,10 @@ const Home = () => {
         setTimeLeft({ days, hours, minutes, seconds });
         return true;
       } else {
-        // Cycling 24-hr fallback mode to end of current day
-        const now = new Date();
-        const endOfDay = new Date(now);
-        endOfDay.setHours(23, 59, 59, 999);
-        const diff = endOfDay.getTime() - now.getTime();
-
-        const hours = Math.floor(diff / (1000 * 60 * 60));
-        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-        setIsCountdownExpired(false);
-        setTimeLeft({ days: 0, hours, minutes, seconds });
-        return true;
+        // Hide countdown when no real end date is configured (avoid fake resetting timer)
+        setIsCountdownExpired(true);
+        setTimeLeft(null);
+        return false;
       }
     };
 
@@ -822,9 +815,12 @@ const Home = () => {
                   stitch is a tribute to heritage.
                 </p>
                 <div className="pt-2">
-                  <span className="inline-block text-[10px] text-accent-gold group-hover:text-white uppercase tracking-widest font-black border-b border-accent-gold/40 pb-1 transition-all duration-300 cursor-pointer">
+                  <Link
+                    to="/about"
+                    className="inline-block text-[10px] text-accent-gold group-hover:text-white uppercase tracking-widest font-black border-b border-accent-gold/40 pb-1 transition-all duration-300 cursor-pointer"
+                  >
                     Read Story
-                  </span>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -850,22 +846,22 @@ const Home = () => {
               </p>
             </div>
 
-            {/* Micro stats banner */}
+            {/* Micro stats banner (Real catalog count & genuine store promises) */}
             <div className="grid grid-cols-3 gap-2 xs:gap-4 border-y border-[#8a1c14]/10 py-4 sm:py-6">
               <div>
                 <h4 className="text-xl sm:text-2xl font-serif text-textPrimary font-semibold">
-                  150+
+                  {products.length > 0 ? `${products.length}+` : "—"}
                 </h4>
                 <p className="text-[8.5px] sm:text-[9px] uppercase tracking-widest text-textSecondary mt-0.5">
-                  Unique Styles
+                  Live Styles
                 </p>
               </div>
               <div>
                 <h4 className="text-xl sm:text-2xl font-serif text-textPrimary font-semibold">
-                  4.9★
+                  7-Day
                 </h4>
                 <p className="text-[8.5px] sm:text-[9px] uppercase tracking-widest text-textSecondary mt-0.5">
-                  Loved By You
+                  Easy Exchange
                 </p>
               </div>
               <div>
@@ -873,7 +869,7 @@ const Home = () => {
                   100%
                 </h4>
                 <p className="text-[8.5px] sm:text-[9px] uppercase tracking-widest text-textSecondary mt-0.5">
-                  Hand Finished
+                  Quality Checked
                 </p>
               </div>
             </div>
@@ -1349,7 +1345,7 @@ const Home = () => {
                   Tailored Precision Fit
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed font-light">
-                  Curated in standard luxury sizes (M to XXL) with generous inner seam margins for effortless bespoke custom fitting.
+                  Curated in standard sizes (M to XXL) and Free Size silhouettes with generous inner seam margins for comfortable everyday and festive fitting.
                 </p>
               </div>
             </div>
@@ -1372,113 +1368,24 @@ const Home = () => {
         </div>
       </section>
 
-      {/* SECTION 5: PATRON CHRONICLES (TESTIMONIALS & SOCIAL PROOF) */}
-      <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="text-center space-y-2 max-w-xl mx-auto">
-          <span className="text-[10px] text-[#8a1c14] tracking-[0.25em] uppercase font-bold flex items-center justify-center space-x-2">
-            <span className="h-[1px] w-6 bg-[#8a1c14]/30" />
-            <span>Royal Patrons</span>
-            <span className="h-[1px] w-6 bg-[#8a1c14]/30" />
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-serif text-slate-900 tracking-wide">
-            Voices of Elegance
-          </h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Discover why connoisseurs across India celebrate their festive moments draped in PARIWESH.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {/* Review 1 */}
-          <div className="bg-white/60 hover:bg-white backdrop-blur-md p-7 rounded-2xl border border-slate-200/80 hover:border-accent-gold/50 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex text-amber-500 space-x-1">
-                  {[...Array(5)].map((_, i) => (
-                    <RiStarFill key={i} size={14} />
-                  ))}
-                </div>
-                <RiDoubleQuotesL size={22} className="text-accent-gold/40" />
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed font-serif italic">
-                "The embroidery on the Farshi Salwar set was beyond expectations. Wore it for my sister's Sangeet in Jaipur and received countless compliments."
-              </p>
-            </div>
-            <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
-              <div>
-                <h4 className="text-xs font-bold text-slate-900 font-sans">Ananya Sharma</h4>
-                <p className="text-[10px] text-slate-400">Jaipur, Rajasthan</p>
-              </div>
-              <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                Verified Patron
-              </span>
-            </div>
-          </div>
-
-          {/* Review 2 */}
-          <div className="bg-white/60 hover:bg-white backdrop-blur-md p-7 rounded-2xl border border-slate-200/80 hover:border-accent-gold/50 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex text-amber-500 space-x-1">
-                  {[...Array(5)].map((_, i) => (
-                    <RiStarFill key={i} size={14} />
-                  ))}
-                </div>
-                <RiDoubleQuotesL size={22} className="text-accent-gold/40" />
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed font-serif italic">
-                "Extremely comfortable yet looks so regal. The fabric breathes beautifully, doesn't crease easily, and the finishing is top-notch couture quality."
-              </p>
-            </div>
-            <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
-              <div>
-                <h4 className="text-xs font-bold text-slate-900 font-sans">Pooja Singhania</h4>
-                <p className="text-[10px] text-slate-400">Mumbai, Maharashtra</p>
-              </div>
-              <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                Verified Patron
-              </span>
-            </div>
-          </div>
-
-          {/* Review 3 */}
-          <div className="bg-white/60 hover:bg-white backdrop-blur-md p-7 rounded-2xl border border-slate-200/80 hover:border-accent-gold/50 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex text-amber-500 space-x-1">
-                  {[...Array(5)].map((_, i) => (
-                    <RiStarFill key={i} size={14} />
-                  ))}
-                </div>
-                <RiDoubleQuotesL size={22} className="text-accent-gold/40" />
-              </div>
-              <p className="text-xs text-slate-700 leading-relaxed font-serif italic">
-                "The Mehrab arch silhouette and bespoke fit in size XL felt made-to-measure. Pariwesh has become my undisputed go-to festive label."
-              </p>
-            </div>
-            <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
-              <div>
-                <h4 className="text-xs font-bold text-slate-900 font-sans">Dr. Meera Nambiar</h4>
-                <p className="text-[10px] text-slate-400">Bengaluru, Karnataka</p>
-              </div>
-              <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                Verified Patron
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: ROYAL TRUST GUARANTEES BAR */}
+      {/* SECTION 5: ROYAL TRUST GUARANTEES BAR (Synced with live shipping settings) */}
       <section className="border-y border-slate-200/60 bg-white/80 backdrop-blur-md py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div className="flex flex-col items-center space-y-1.5 p-2">
               <RiTruckLine size={24} className="text-accent-gold" />
               <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                Free Express Shipping
+                {Number(deliveryCharge) <= 0 || Number(freeThreshold) > 0
+                  ? "Free Express Shipping"
+                  : "Express Pan-India Shipping"}
               </h4>
-              <p className="text-[10px] text-slate-500">Pan-India on all orders</p>
+              <p className="text-[10px] text-slate-500">
+                {Number(deliveryCharge) <= 0
+                  ? "Pan-India on all orders"
+                  : Number(freeThreshold) > 0
+                    ? `Free above ₹${Number(freeThreshold).toLocaleString("en-IN")}`
+                    : "Tracked courier delivery"}
+              </p>
             </div>
 
             <div className="flex flex-col items-center space-y-1.5 p-2">

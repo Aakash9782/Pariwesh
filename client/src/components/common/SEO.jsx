@@ -19,8 +19,12 @@ const SEO = ({
   const defaultKeywords =
     "Pariwesh, Ethnic Wear, Suit Sets, Kurtis, Traditional Indian Wear, Luxury Crafts, Designer Kurtas";
 
-  // Derive page metadata
-  const pageTitle = title ? `${title} | PARIWESH` : defaultTitle;
+  // Derive page metadata (avoid duplicating "| PARIWESH" if title already contains it)
+  const pageTitle = title
+    ? /pariwesh/i.test(title)
+      ? title
+      : `${title} | PARIWESH`
+    : defaultTitle;
   const pageDesc = description || defaultDesc;
   const pageKeywords = keywords || defaultKeywords;
 

@@ -3,17 +3,24 @@ import { Link } from "react-router-dom";
 import {
   RiInstagramLine,
   RiFacebookCircleLine,
-  RiPinterestLine,
-  RiYoutubeLine,
   RiTruckLine,
   RiShieldCheckLine,
   RiHeart3Line,
 } from "react-icons/ri";
 import { useAlert } from "../../contexts/AlertContext.jsx";
+import { useSettings } from "../../contexts/SettingsContext.jsx";
 
 const Footer = () => {
   const { showAlert } = useAlert();
+  const { deliveryCharge, freeThreshold } = useSettings();
   const [email, setEmail] = useState("");
+
+  const shippingLabel =
+    Number(deliveryCharge) <= 0
+      ? "on all orders"
+      : Number(freeThreshold) > 0
+        ? `above ₹${Number(freeThreshold).toLocaleString("en-IN")}`
+        : "Pan-India delivery";
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -27,8 +34,8 @@ const Footer = () => {
       return;
     }
     showAlert(
-      "Welcome to the PARIWESH Club! Your exclusive welcome privilege code has been sent to your email.",
-      "Privilege Unlocked",
+      "Thank you for your interest in PARIWESH! Follow @pariweshofficial on Instagram or message us on WhatsApp (+91 82099 03441) for new launches and exclusive offers.",
+      "Welcome to PARIWESH",
     );
     setEmail("");
   };
@@ -100,24 +107,6 @@ const Footer = () => {
                 aria-label="Facebook"
               >
                 <RiFacebookCircleLine />
-              </a>
-              <a
-                href="https://pinterest.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full border border-white/20 hover:border-[#c5a880] text-white/80 hover:text-[#c5a880] flex items-center justify-center transition-colors text-sm"
-                aria-label="Pinterest"
-              >
-                <RiPinterestLine />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full border border-white/20 hover:border-[#c5a880] text-white/80 hover:text-[#c5a880] flex items-center justify-center transition-colors text-sm"
-                aria-label="YouTube"
-              >
-                <RiYoutubeLine />
               </a>
             </div>
 
@@ -259,8 +248,12 @@ const Footer = () => {
               <div className="flex items-center gap-1.5 text-white/80">
                 <RiTruckLine className="text-[#c5a880] text-lg shrink-0" />
                 <div className="leading-tight">
-                  <p className="text-[10px] font-medium text-white">Free Shipping</p>
-                  <p className="text-[9px] text-white/50">on all orders</p>
+                  <p className="text-[10px] font-medium text-white">
+                    {Number(deliveryCharge) <= 0 || Number(freeThreshold) > 0
+                      ? "Free Shipping"
+                      : "Fast Shipping"}
+                  </p>
+                  <p className="text-[9px] text-white/50">{shippingLabel}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 text-white/80">

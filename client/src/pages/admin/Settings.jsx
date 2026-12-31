@@ -45,12 +45,12 @@ const SettingsPage = () => {
   const [generalForm, setGeneralForm] = useState({
     brandName: "Pariwesh",
     brandLogoUrl: "",
-    supportPhone: "+91 97826 81155",
-    supportEmail: "contact@pariwesh.co",
+    supportPhone: "+91 82099 03441",
+    supportEmail: "support@pariwesh.in",
     adminNotificationEmail: "",
     gstinNumber: "08AAPPP1234A1Z9",
     registeredAddress:
-      "Plot No. 12, Sanganer Industrial Area, Jaipur, Rajasthan - 302029",
+      "Ajmer Road, Jaipur, Rajasthan - 302021",
     maintenanceMode: "false",
     countdownActive: "true",
     countdownTitle: "Limited Collection Closes In:",
@@ -143,13 +143,13 @@ const SettingsPage = () => {
         setGeneralForm({
           brandName: data.brandName || "Pariwesh",
           brandLogoUrl: data.brandLogoUrl || "",
-          supportPhone: data.supportPhone || "+91 97826 81155",
-          supportEmail: data.supportEmail || "contact@pariwesh.co",
+          supportPhone: data.supportPhone || "+91 82099 03441",
+          supportEmail: data.supportEmail || "support@pariwesh.in",
           adminNotificationEmail: data.adminNotificationEmail || "",
           gstinNumber: data.gstinNumber || "08AAPPP1234A1Z9",
           registeredAddress:
             data.registeredAddress ||
-            "Plot No. 12, Sanganer Industrial Area, Jaipur, Rajasthan - 302029",
+            "Ajmer Road, Jaipur, Rajasthan - 302021",
           maintenanceMode: data.maintenanceMode || "false",
           countdownActive:
             data.countdownActive === undefined
